@@ -84,16 +84,16 @@ body{overflow-x:hidden;}
  html.scene-cursor-visible, html.scene-cursor-visible * { cursor:none !important; }
  .scene-cursor:not([hidden]) {
   display:grid; place-items:center; position:fixed; z-index:2147483647;
-  width:46px; height:46px; box-sizing:border-box; pointer-events:none;
+  width:72px; height:72px; box-sizing:border-box; pointer-events:none;
   transform:translate(-50%,-50%); border-radius:50%;
-  border:1px solid rgba(251,236,210,.52);
-  background:radial-gradient(circle,rgba(255,247,231,.74) 0 12px,transparent 13.5px);
-  box-shadow:0 0 10px 2px rgba(255,224,170,.23);
+  border:1px solid rgba(235,211,147,.34);
+  background:radial-gradient(circle,rgba(255,246,216,.82) 0 4px,rgba(235,211,147,.28) 5px,rgba(235,211,147,.10) 9px,transparent 15px);
+  box-shadow:0 0 14px 2px rgba(235,211,147,.10);
   transition:scale .12s; transform-origin:0 0;
  }
  .scene-cursor::after {
-  content:''; width:38px; height:38px; border-radius:50%;
-  border:1px solid rgba(255,249,232,.65);
+  content:''; width:58px; height:58px; border-radius:50%;
+  border:1px solid rgba(235,211,147,.38);box-shadow:0 0 0 5px rgba(235,211,147,.025);
  }
  .scene-cursor.over { scale:1.08; }
  .scene-cursor.pressed { scale:.84; }
