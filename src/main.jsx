@@ -1,3 +1,4 @@
+import finalePreview from './finale-preview.webp';
 import {installInteractionHints} from './experiment/interactionHints';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -21,6 +22,38 @@ const chapters = [
  { name: '曾侯乙编钟', number: '叁', start: 32, target: 45 }
 ];
 
+function SceneCursor() {
+ const ref = useRef(null);
+ useEffect(() => {
+  const cursor = ref.current;
+  const root = document.documentElement;
+  const desktop = matchMedia('(hover: hover) and (pointer: fine)');
+  const abort = new AbortController();
+  const listen = (target, event, fn) => target.addEventListener(event, fn, {capture:true, passive:true, signal:abort.signal});
+  const hide = () => {
+   cursor.hidden = true;
+   root.classList.remove('scene-cursor-visible');
+  };
+  const move = event => {
+   if (!desktop.matches || event.pointerType !== 'mouse') return hide();
+   cursor.style.left = event.clientX + 'px';
+   cursor.style.top = event.clientY + 'px';
+   cursor.hidden = false;
+   root.classList.add('scene-cursor-visible');
+   const control = event.target.closest?.('a,button,[role="button"]');
+   const bell = window.__EXP_B?.hit(event.clientX,event.clientY);
+   cursor.classList.toggle('over', Boolean(control || bell));
+   cursor.classList.toggle('pressed', Boolean(event.buttons & 1));
+  };
+  for (const event of ['pointermove','pointerdown','pointerup']) listen(window,event,move);
+  listen(window,'pointerout',event => { if (!event.relatedTarget) hide(); });
+  listen(window,'pointercancel',hide);
+  listen(window,'blur',hide);
+  listen(desktop,'change',hide);
+  return () => { abort.abort(); hide(); };
+ }, []);
+ return <div ref={ref} className="scene-cursor" hidden aria-hidden="true" />;
+}
 function OriginalNav() {
  const [visible,setVisible]=useState(true);
  const [sound,setSound]=useState(false);
@@ -85,7 +118,13 @@ function Part5() {
   const smoother=ScrollSmoother.create({wrapper:host.querySelector('.smooth-wrapper'),content:host.querySelector('.smooth-content'),smooth:reduced.matches?0:2,effects:true,normalizeScroll:true});
   // Standalone entry opens on the first fully revealed frame, without the preceding chapter.
   if(scrollY===0)smoother.scrollTop(2/52.5*(host.querySelector('.smooth-content').offsetHeight-innerHeight));
-  let frame,disposed=false,videoRequested=false,videoObjectUrl; const videoAbort=new AbortController();
+  let frame,disposed=false,videoRequested=false;
+  const preview = new Image();
+  preview.className = 'finale-preview';
+  preview.alt = '';
+  preview.src = finalePreview;
+  preview.hidden = true;
+  video.before(preview);
   const series=host.querySelector('.rites_part5_chime_series');
   series.inert=true;
   const controls=[...host.querySelectorAll('.rites_part5_chime_series_text_light')];
@@ -132,7 +171,12 @@ function Part5() {
    }
    // Keep the 40 MB film off the initial network queue. The long-scroll lead-in
    // gives it time to buffer before the film segment is revealed.
-   if(time>=28&&!videoRequested){videoRequested=true;fetch(video.querySelector('source').src,{signal:videoAbort.signal}).then(r=>{if(!r.ok)throw new Error('Video HTTP '+r.status);return r.blob();}).then(blob=>{if(disposed)return;videoObjectUrl=URL.createObjectURL(blob);video.src=videoObjectUrl;video.preload='auto';video.load();}).catch(error=>{if(error.name!=='AbortError')host.dataset.mediaError='true';});}
+   if (time >= 28 && !videoRequested) {
+    videoRequested = true;
+    video.preload = 'auto';
+    video.load();
+   }
+   preview.hidden = time < 37.5 || (video.readyState >= 2 && video.classList.contains('video-frame-ready'));
    // Reconcile seeks skipped while the video decoder was busy.
    if(video.readyState>=1&&!video.seeking){const wanted=Math.max(0,Math.min(29,(time-37.5)/15*29));if(Math.abs(video.currentTime-wanted)>.035)video.currentTime=wanted;}
    const visible=getComputedStyle(series).display!=='none'&&+getComputedStyle(series).opacity>.05;
@@ -149,7 +193,7 @@ function Part5() {
   let cleanB;installEnhancedMouse(host).then(clean=>{if(disposed)clean();else cleanB=clean;}).catch(console.error);
   const cleanRack=installRackGlissando(host);
   const cleanHints=installInteractionHints(host);
-  return()=>{disposed=true;videoAbort.abort();if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);cleanHints();cleanRack();cleanB?.();cancelAnimationFrame(frame);jump?.kill();cleanups.forEach(f=>f());video.removeEventListener('seeked',revealVideo);removeEventListener('resize',resize);smoother.kill();ctx.revert();};
+  return()=>{disposed=true;preview.remove();cleanHints();cleanRack();cleanB?.();cancelAnimationFrame(frame);jump?.kill();cleanups.forEach(f=>f());video.removeEventListener('seeked',revealVideo);removeEventListener('resize',resize);smoother.kill();ctx.revert();};
  },[]);
  return <main ref={root} className="part5-scroll" aria-label="礼乐之邦：编钟与乐悬制度">
   <div className="smooth-wrapper"><div className="smooth-content" /></div>
@@ -157,7 +201,7 @@ function Part5() {
   <nav className="chapter-rail" aria-label="章节导航">
    {chapters.map(({name,number}) => <button key={name} type="button" aria-label={name}><i aria-hidden="true">{number}</i><span>{name}</span></button>)}
   </nav>
-  <OriginalNav />
+  <OriginalNav /><SceneCursor />
   <p className="media-error" role="status">编钟影像加载失败，请刷新页面重试。</p>
  </main>;
 }
