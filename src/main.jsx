@@ -15,6 +15,12 @@ import {installRackGlissando} from './experiment/rackGlissando';
 import {installXuan} from './experiment/xuan';
 gsap.registerPlugin(ScrollTrigger,ScrollSmoother);
 
+const chapters = [
+ { name: '晋侯稣钟', number: '壹', start: 0, target: 16 },
+ { name: '乐悬制度', number: '贰', start: 19, target: 28 },
+ { name: '曾侯乙编钟', number: '叁', start: 32, target: 45 }
+];
+
 function OriginalNav() {
  const [visible,setVisible]=useState(true);
  const [sound,setSound]=useState(false);
@@ -96,6 +102,17 @@ function Part5() {
    host.querySelectorAll('.rites_part5_chime_series_pic').forEach((e,index)=>{e.style.opacity=index===i?'1':'0';});
   }));
   let jump;
+  const buttons = [...host.querySelectorAll('.chapter-rail button')];
+  const content = host.querySelector('.smooth-content');
+  buttons.forEach((button, i) => {
+   const seek = () => {
+    jump?.kill();
+    smoother.scrollTop((content.offsetHeight - innerHeight) * chapters[i].target / 52.5);
+   };
+   button.addEventListener('click', seek);
+   cleanups.push(() => button.removeEventListener('click', seek));
+  });
+  let activeChapter = -1;
   cleanups.push(installXuan(series));
   dots.forEach((el,i)=>cleanups.push(activate(el,'继续探索，第'+(i+1)+'个提示点',()=>{
    jump?.kill();const state={y:scrollY};
@@ -107,6 +124,12 @@ function Part5() {
    const length=host.querySelector('.smooth-content').offsetHeight-innerHeight;
    const time=Math.max(0,Math.min(52.5,current/length*52.5));
    timeline.time(time,false);
+   const active = chapters.findLastIndex(chapter => time >= chapter.start);
+   if (active !== activeChapter) {
+    buttons[activeChapter]?.removeAttribute('aria-current');
+    buttons[active].setAttribute('aria-current', 'location');
+    activeChapter = active;
+   }
    // Keep the 40 MB film off the initial network queue. The long-scroll lead-in
    // gives it time to buffer before the film segment is revealed.
    if(time>=28&&!videoRequested){videoRequested=true;fetch(video.querySelector('source').src,{signal:videoAbort.signal}).then(r=>{if(!r.ok)throw new Error('Video HTTP '+r.status);return r.blob();}).then(blob=>{if(disposed)return;videoObjectUrl=URL.createObjectURL(blob);video.src=videoObjectUrl;video.preload='auto';video.load();}).catch(error=>{if(error.name!=='AbortError')host.dataset.mediaError='true';});}
@@ -131,6 +154,9 @@ function Part5() {
  return <main ref={root} className="part5-scroll" aria-label="礼乐之邦：编钟与乐悬制度">
   <div className="smooth-wrapper"><div className="smooth-content" /></div>
   <div className="part5-viewport" dangerouslySetInnerHTML={{__html:originalMarkup.replaceAll('/assets/',`${import.meta.env.BASE_URL}assets/`).replace('rites_part5_video.mp4','rites_part5_video-lite.mp4').replace('preload="auto" playsinline=""','preload="none" playsinline="" webkit-playsinline="" disablepictureinpicture=""')}} />
+  <nav className="chapter-rail" aria-label="章节导航">
+   {chapters.map(({name,number}) => <button key={name} type="button" aria-label={name}><i aria-hidden="true">{number}</i><span>{name}</span></button>)}
+  </nav>
   <OriginalNav />
   <p className="media-error" role="status">编钟影像加载失败，请刷新页面重试。</p>
  </main>;
