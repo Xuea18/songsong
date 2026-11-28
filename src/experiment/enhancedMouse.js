@@ -117,7 +117,7 @@ export async function installEnhancedMouse(host){
    if(transition){let t=Math.min(1,(now-transition.start)/parameters.zoomMs);t=t*t*(3-2*t);const from=transition.from||target;target=Object.fromEntries(Object.keys(target).map(k=>[k,from[k]+(target[k]-from[k])*t]));if(t===1)zoomTransitions.delete(b.id);}
    b.displayRect=target;const listening=b.el.classList.contains('listening');const active=b.shown&&(b===hover||enlarging||transition||listening||b.swingUntil>now);
    const layer=enlarging||(!zoom&&transition)?focusLayer:effects;if(b.el.parentElement!==layer)layer.append(b.el);
-   b.el.style.opacity=active?'1':'0';b.el.style.left=target.x+'px';b.el.style.top=target.y+'px';b.el.style.width=target.width+'px';b.el.style.height=target.height+'px';b.el.classList.toggle('glow',b===hover);b.el.classList.toggle('zoomed',enlarging);b.el.style.zIndex=enlarging?'4':'1';
+   b.el.style.opacity=active && (b.swingUntil>now || enlarging || transition || listening)?'1':'0';b.el.style.left=target.x+'px';b.el.style.top=target.y+'px';b.el.style.width=target.width+'px';b.el.style.height=target.height+'px';b.el.classList.toggle('glow',b===hover);b.el.classList.toggle('zoomed',enlarging);b.el.style.zIndex=enlarging?'4':'1';
    if(b.shown&&(enlarging||transition||listening||b.swingUntil>now))mask(b);
   }
   strum();
