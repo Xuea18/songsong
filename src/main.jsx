@@ -1,5 +1,4 @@
 import finalePreview from './finale-preview.webp';
-import {installInteractionHints} from './experiment/interactionHints';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { gsap } from 'gsap';
@@ -192,8 +191,7 @@ function Part5() {
   addEventListener('resize',resize);
   let cleanB;installEnhancedMouse(host).then(clean=>{if(disposed)clean();else cleanB=clean;}).catch(console.error);
   const cleanRack=installRackGlissando(host);
-  const cleanHints=installInteractionHints(host);
-  return()=>{disposed=true;preview.remove();cleanHints();cleanRack();cleanB?.();cancelAnimationFrame(frame);jump?.kill();cleanups.forEach(f=>f());video.removeEventListener('seeked',revealVideo);removeEventListener('resize',resize);smoother.kill();ctx.revert();};
+  return()=>{disposed=true;preview.remove();cleanRack();cleanB?.();cancelAnimationFrame(frame);jump?.kill();cleanups.forEach(f=>f());video.removeEventListener('seeked',revealVideo);removeEventListener('resize',resize);smoother.kill();ctx.revert();};
  },[]);
  return <main ref={root} className="part5-scroll" aria-label="礼乐之邦：编钟与乐悬制度">
   <div className="smooth-wrapper"><div className="smooth-content" /></div>
