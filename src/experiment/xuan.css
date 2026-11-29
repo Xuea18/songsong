@@ -21,9 +21,9 @@
 .xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::after {
   position: absolute;
   z-index: 1;
-  left: 50%;
+  left: calc(100% + clamp(28px, 2.6vw, 44px));
   top: 55%;
-  pointer-events: none;
+  pointer-events: auto;
   color: #f5e5b5;
   font-family: KaiTi, serif;
 }
@@ -31,21 +31,21 @@
   content: '舞';
   display: grid;
   place-items: center;
-  width: clamp(38px, 4vw, 64px);
+  width: clamp(30px, 2.5vw, 42px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border: 1px solid #d7b578;
   border-radius: 50%;
   background: rgba(24, 20, 14, .88);
   box-shadow: 0 0 20px rgba(227, 186, 99, .45);
-  font-size: clamp(20px, 1.7vw, 28px);
+  font-size: clamp(16px, 1.35vw, 22px);
 }
 .xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::after {
   content: '点击起舞';
-  transform: translate(-50%, calc(clamp(19px, 2vw, 32px) + 5px));
-  padding: 4px 9px;
+  transform: translate(-50%, calc(clamp(15px, 1.25vw, 21px) + 5px));
+  padding: 2px 4px;
   background: rgba(15, 17, 13, .86);
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.4;
 }
