@@ -15,3 +15,37 @@
 .xuan-ready .rites_part5_chime_series_text{filter:saturate(.55)}
 .xuan-ready .rites_part5_chime_series_text.xuan-selected{filter:brightness(1.13) saturate(1)}
 .part5-scroll #rites_part5_video:not(.video-frame-ready){visibility:hidden}
+
+/* The artwork itself already handles clicks, taps and keyboard activation. */
+.xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::before,
+.xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::after {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 55%;
+  pointer-events: none;
+  color: #f5e5b5;
+  font-family: KaiTi, serif;
+}
+.xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::before {
+  content: '舞';
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 4vw, 64px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #d7b578;
+  border-radius: 50%;
+  background: rgba(24, 20, 14, .88);
+  box-shadow: 0 0 20px rgba(227, 186, 99, .45);
+  font-size: clamp(20px, 1.7vw, 28px);
+}
+.xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::after {
+  content: '点击起舞';
+  transform: translate(-50%, calc(clamp(19px, 2vw, 32px) + 5px));
+  padding: 4px 9px;
+  background: rgba(15, 17, 13, .86);
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.4;
+}
