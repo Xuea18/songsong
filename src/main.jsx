@@ -21,38 +21,6 @@ const chapters = [
  { name: '曾侯乙编钟', number: '叁', start: 32, target: 45 }
 ];
 
-function SceneCursor() {
- const ref = useRef(null);
- useEffect(() => {
-  const cursor = ref.current;
-  const root = document.documentElement;
-  const desktop = matchMedia('(hover: hover) and (pointer: fine)');
-  const abort = new AbortController();
-  const listen = (target, event, fn) => target.addEventListener(event, fn, {capture:true, passive:true, signal:abort.signal});
-  const hide = () => {
-   cursor.hidden = true;
-   root.classList.remove('scene-cursor-visible');
-  };
-  const move = event => {
-   if (!desktop.matches || event.pointerType !== 'mouse') return hide();
-   cursor.style.left = event.clientX + 'px';
-   cursor.style.top = event.clientY + 'px';
-   cursor.hidden = false;
-   root.classList.add('scene-cursor-visible');
-   const control = event.target.closest?.('a,button,[role="button"]');
-   const bell = window.__EXP_B?.hit(event.clientX,event.clientY);
-   cursor.classList.toggle('over', Boolean(control || bell));
-   cursor.classList.toggle('pressed', Boolean(event.buttons & 1));
-  };
-  for (const event of ['pointermove','pointerdown','pointerup']) listen(window,event,move);
-  listen(window,'pointerout',event => { if (!event.relatedTarget) hide(); });
-  listen(window,'pointercancel',hide);
-  listen(window,'blur',hide);
-  listen(desktop,'change',hide);
-  return () => { abort.abort(); hide(); };
- }, []);
- return <div ref={ref} className="scene-cursor" hidden aria-hidden="true" />;
-}
 function OriginalNav() {
  const [visible,setVisible]=useState(true);
  const [sound,setSound]=useState(false);
@@ -199,7 +167,7 @@ function Part5() {
   <nav className="chapter-rail" aria-label="章节导航">
    {chapters.map(({name,number}) => <button key={name} type="button" aria-label={name}><i aria-hidden="true">{number}</i><span>{name}</span></button>)}
   </nav>
-  <OriginalNav /><SceneCursor />
+  <OriginalNav />
   <p className="media-error" role="status">编钟影像加载失败，请刷新页面重试。</p>
  </main>;
 }
