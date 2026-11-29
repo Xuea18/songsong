@@ -9,6 +9,12 @@ export const rackRows=[
 export function installRackGlissando(host){
  const video=host.querySelector('video'),canvas=document.createElement('canvas');canvas.className='rack-feedback';canvas.setAttribute('aria-hidden','true');Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:30});host.append(canvas);
  const panel=document.createElement('div');panel.className='rack-controls';panel.setAttribute('role','group');panel.setAttribute('aria-label','编钟刮奏声音设置');panel.innerHTML='<button type="button" aria-pressed="false">静音</button><label>音量 <input aria-label="刮奏音量" type="range" min="0" max="1" step=".01" value=".55"></label><label>混响 <input aria-label="刮奏混响" type="range" min="0" max=".7" step=".01" value=".28"></label>';Object.assign(panel.style,{position:'fixed',top:'76px',right:'16px',zIndex:9999,font:'14px serif',color:'#efd7a0',background:'#100e0bbd',padding:'7px 10px',borderRadius:'4px',display:'none',gap:'12px',alignItems:'center'});panel.querySelectorAll('input').forEach(e=>{e.style.width='75px';e.style.accentColor='#cfa354';});host.append(panel);
+ const cue = document.createElement('span');
+ cue.className = 'rack-slide-cue';
+ cue.textContent = matchMedia('(pointer: coarse)').matches
+  ? '手指横向滑过编钟，依次奏响'
+  : '鼠标横向滑过编钟，依次奏响';
+ panel.append(cue);
  const audio=createRackAudio(),g=canvas.getContext('2d'),off=[],events=[],pulses=[],trail=[];let frame,debug=false,active=false,last=null,seen=new Set(),lastFire=-Infinity,gesture=0,direction=0,muted=false;
  const on=(el,name,fn,opts)=>{el.addEventListener(name,fn,opts);off.push(()=>el.removeEventListener(name,fn,opts));};
  const enabled=()=>Number(host.dataset.time)>49&&getComputedStyle(video).display!=='none';
