@@ -21,8 +21,8 @@
 .xuan-ready .xuan-current:not(.xuan-playing,.xuan-pending)::after {
   position: absolute;
   z-index: 1;
-  left: calc(100% + clamp(28px, 2.6vw, 44px));
-  top: 55%;
+  left: 24%;
+  top: 71%;
   pointer-events: auto;
   color: #f5e5b5;
   font-family: KaiTi, serif;
