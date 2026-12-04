@@ -1,14 +1,23 @@
-.interaction-hints{position:fixed;right:16px;bottom:16px;box-sizing:border-box;width:268px;padding:10px 12px;border-radius:8px;background:rgba(14,22,20,.78);border:1px solid rgba(235,211,147,.25);color:#efe2c2;font:11.5px/1.7 sans-serif;z-index:10003;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity 240ms,transform 240ms;visibility:hidden}
-.interaction-hints.is-visible{visibility:visible;opacity:.78;transform:translateY(0)}
-.interaction-hints header{display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:1.7}
-.interaction-hints strong{font-weight:600}
-.interaction-hints button{pointer-events:auto;background:none;border:0;color:#bfa06a;font:inherit;padding:0 2px;cursor:pointer}
-.interaction-hints .hint-row{border-left:2px solid transparent;padding-left:4px}
-.interaction-hints .hint-row>span{color:#bfa06a}
-.interaction-hints .hint-row.lit{opacity:1;border-left-color:#ebd393}
-.interaction-hints .hint-row.lit>span{color:#ebd393}
-.interaction-hints .hint-row.muted,.interaction-hints.is-dim{opacity:.35}
-.interaction-hints.is-collapsed{font-size:11px;opacity:.38;display:flex;gap:6px;align-items:center}
-.interaction-hints.is-collapsed>span{flex:1}
-.interaction-hints:not(.is-visible){opacity:0}
-@media(hover:none),(pointer:coarse){.interaction-hints{display:none!important}}
+.interaction-hints {
+ position: fixed;
+ left: 50%;
+ bottom: 22px;
+ z-index: 10003;
+ margin: 0;
+ padding: 7px 13px;
+ transform: translate(-50%, 5px);
+ border: 1px solid rgba(235, 211, 147, .35);
+ border-radius: 20px;
+ background: rgba(13, 17, 16, .78);
+ color: #f2dfae;
+ font: 13px/1.4 KaiTi, serif;
+ letter-spacing: .08em;
+ white-space: nowrap;
+ pointer-events: none;
+ opacity: 0;
+ visibility: hidden;
+ transition: opacity .25s, transform .25s, visibility .25s;
+}
+.interaction-hints.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (hover: none), (pointer: coarse) { .interaction-hints { display: none; } }
+@media (prefers-reduced-motion: reduce) { .interaction-hints { transition: none; } }
